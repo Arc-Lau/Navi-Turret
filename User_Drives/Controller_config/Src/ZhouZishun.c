@@ -112,8 +112,8 @@ void ZhouZishun_Config(void) {
 
     user_can_2_send_frame_2 [0] = (uint8_t) (chassis_w >> 0);
     user_can_2_send_frame_2 [1] = (uint8_t) (chassis_w >> 8);
-    user_can_2_send_frame_2 [2] = (uint8_t) (virtual_user_remote.yaw  >> 0);
-    user_can_2_send_frame_2 [3] = (uint8_t) (virtual_user_remote.yaw  >> 8);
+    user_can_2_send_frame_2 [2] = (uint8_t) ((int16_t)(virtual_user_remote.yaw * 0.5) >> 0);
+    user_can_2_send_frame_2 [3] = (uint8_t) ((int16_t)(virtual_user_remote.yaw * 0.5) >> 8);
     user_can_2_send_frame_2 [4] = (uint8_t) ((int16_t)((float)virtual_user_remote.chassis_x/660*1200) >> 0);
     user_can_2_send_frame_2 [5] = (uint8_t) ((int16_t)((float)virtual_user_remote.chassis_x/660*1200) >> 8);
     user_can_2_send_frame_2 [6] = (uint8_t) ((int16_t)((float)virtual_user_remote.chassis_y/660*1200) >> 0);

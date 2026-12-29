@@ -29,6 +29,9 @@ LED_DRIVES user_green_led = {0};
 CAN_DRIVES user_can_1 = {0};
 CAN_DRIVES user_can_2 = {0};
 
+// spi 总线
+SPI_DRIVES user_spi_1 = {0};
+
 //can接收函数注册
 float can_RX_callback( CAN_DRIVES* user_can) {
     const CAN_DRIVES *can = (CAN_DRIVES*)user_can;

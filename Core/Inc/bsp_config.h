@@ -15,6 +15,9 @@
 #define ADC_CHANNEL_MAX       (16)        /* 单个 ADC 的最大通道数 */
 #define ADC_CALLBACK_NUM      (8)         /* 最大回调函数数量 */
 
+#define SPI_NUM               (2)         /* 开发板的 SPI 总数 */
+#define SPI_CALLBACK_NUM      (8)         /* 最大回调函数数量 */
+
 #define DJI_MOTOR_NUM         (16)        /* 大疆电机最大挂载数量 */
 
 #define STP23_NUM             (5)         /* 最多可挂载的 STP23 单点激光测距传感器数量 该传感器需要独占串口 所以通常不会超过总串口数量 */

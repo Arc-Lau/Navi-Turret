@@ -47,6 +47,10 @@ extern CAN_DRIVES user_can_2;
 
 float can_RX_callback( CAN_DRIVES* user_can);
 
+// spi 总线
+#include "../../User_Drives/user_spi.h"
+extern SPI_DRIVES user_spi_1;
+
 // 蜂鸣器
 #include "../../User_Drives/user_pwm.h"
 

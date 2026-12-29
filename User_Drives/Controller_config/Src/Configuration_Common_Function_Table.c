@@ -28,7 +28,8 @@ int time_counyer(int time) {
  */
 int user_delay(const int time) {
     static uint8_t time_mode = 0;
-    if (user_time_counyer >= time)
+    uint32_t old_time_counyer = user_time_counyer;
+    if (user_time_counyer - old_time_counyer >= time)
         time_mode = 1;
     if (time_mode == 0)
         return false;
