@@ -1,0 +1,35 @@
+{
+  "debug-profiles": [
+    {
+      "id": "6fe2a6ad-68b3-421b-8fb9-0d49ac617d9d",
+      "type": "jlink",
+      "name": "SEGGER J-Link",
+      "server": {
+        "executable": "E:/Program Files/SEGGER/JLink_V818/JLinkGDBServerCL.exe",
+        "device": "STM32F427II",
+        "frequency": "9600"
+      },
+      "device": {
+        "isConsoleEnabled": true
+      },
+      "gdb": {
+        "persistentSession": false,
+        "isLiveWatchesEnabled": true
+      }
+    },
+    {
+      "id": "2d3ed40e-dd3c-41f2-a67b-fc69ea66f12c",
+      "type": "stlink",
+      "name": "ST-LINK",
+      "server": {
+        "executable": "D:\\STM32 Cube CLT\\STM32CubeCLT_1.20.0\\STLink-gdb-server\\bin\\ST-LINK_gdbserver.exe",
+        "stm32CubeProgrammerPath": "D:\\STM32 Cube CLT\\STM32CubeCLT_1.20.0\\STM32CubeProgrammer\\bin",
+        "stLinkFrequencyKHz": 4000
+      },
+      "gdb": {
+        "persistentSession": false,
+        "isLiveWatchesEnabled": true
+      }
+    }
+  ]
+}
