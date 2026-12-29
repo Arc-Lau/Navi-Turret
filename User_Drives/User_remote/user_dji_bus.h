@@ -21,7 +21,9 @@ typedef struct {
     int16_t ch1;                 /* 通道 1 数据 右手垂直 (-660 ~ 660) */
     int16_t ch2;                 /* 通道 2 数据 左手水平 (-660 ~ 660) */
     int16_t ch3;                 /* 通道 3 数据 左手垂直 (-660 ~ 660) */
-    int16_t roll;                /* 拨轮数据 */
+    volatile int16_t roll;       /* 拨轮数据 */
+    volatile uint32_t frame_ms;  /* 最近一帧 DBUS 接收时刻 */
+    volatile uint8_t dial_ready; /* 上电或断流后等拨轮回中 */
     uint8_t sw1;                 /* 左侧开关状态 */
     uint8_t sw2;                 /* 右侧开关状态 */
     //虚拟遥控器数据暂存结构体编号
@@ -31,6 +33,7 @@ typedef struct {
 /* 函数声明 ------------------------------------------------------------------*/
 void DBUS_Init(DBUS_DRIVES* user_dbus, UART_HandleTypeDef* huart);
 void DBUS_Handler(const UART_HandleTypeDef* huart);
+int16_t DBUS_SpinCommand(const DBUS_DRIVES *remote);
 
 #endif /* HAL_UART_MODULE_ENABLED */
 #endif //USER_DJI_BUS_H

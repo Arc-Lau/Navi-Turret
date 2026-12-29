@@ -59,7 +59,7 @@ void CAN_RegisterCallback(CAN_DRIVES* user_can, const CAN_Callback callback){
 * @param data     报文数据
 * @param len      报文数据长度
 */
-void CAN_Send(const CAN_DRIVES* user_can, const uint32_t id, const uint8_t *data, const uint8_t len){
+void CAN_Send(CAN_DRIVES* user_can, const uint32_t id, const uint8_t *data, const uint8_t len){
     CAN_TxHeaderTypeDef tx_msg;
 
     tx_msg.StdId = id;
@@ -69,12 +69,10 @@ void CAN_Send(const CAN_DRIVES* user_can, const uint32_t id, const uint8_t *data
     tx_msg.DLC = len;
     tx_msg.TransmitGlobalTime = DISABLE;
 
-    if (HAL_CAN_AddTxMessage(user_can->hcan, &tx_msg, data, (uint32_t*)CAN_TX_MAILBOX0) == HAL_OK)
-        return;
-    if (HAL_CAN_AddTxMessage(user_can->hcan, &tx_msg, data, (uint32_t*)CAN_TX_MAILBOX1) == HAL_OK)
-        return;
-    if (HAL_CAN_AddTxMessage(user_can->hcan, &tx_msg, data, (uint32_t*)CAN_TX_MAILBOX2) == HAL_OK)
-        return;
+    // HAL selects a free mailbox and writes its mask to the output pointer.
+    uint32_t mailbox;
+    if (HAL_CAN_AddTxMessage(user_can->hcan, &tx_msg, data, &mailbox) != HAL_OK)
+        user_can->tx_errors++;
 }
 
 

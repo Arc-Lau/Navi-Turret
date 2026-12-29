@@ -2,10 +2,14 @@
 #ifdef HAL_UART_MODULE_ENABLED
 /* 包含头文件 ----------------------------------------------------------------*/
 #include "../user_dji_bus.h"
+#include <string.h>
+
+#define DIAL_CENTER 20
+#define DIAL_TIMEOUT_MS 50U
 
 /* 私有变量 ------------------------------------------------------------------*/
 static DBUS_DRIVES *dbus_drive = NULL;
-static uint8_t dbus_buf[DBUS_BUF_LEN];
+static uint8_t dbus_buf[DBUS_MAX_LEN];
 
 /* 私有函数 ------------------------------------------------------------------*/
 
@@ -67,13 +71,36 @@ static void rc_callback_handler(void) {
     dbus_drive->ch2  = (int16_t)(((dbus_buf[2]  >> 6 | dbus_buf[3]  << 2  | dbus_buf[4] << 10) & 0x07FF) - 1024);
     dbus_drive->ch3  = (int16_t)(((dbus_buf[4]  >> 1 | dbus_buf[5]  << 7) & 0x07FF) - 1024);
 
-    dbus_drive->roll = (int16_t)(((dbus_buf[16] >> 0 | dbus_buf[17] << 8) & 0x07FF) - 1024);
+    const int16_t roll = (int16_t)(((dbus_buf[16] | dbus_buf[17] << 8) & 0x07FF) - 1024);
+    const uint32_t now = HAL_GetTick();
+    if (now - dbus_drive->frame_ms >= DIAL_TIMEOUT_MS || roll < -700 || roll > 700)
+        dbus_drive->dial_ready = 0;
+    if (roll >= -DIAL_CENTER && roll <= DIAL_CENTER)
+        dbus_drive->dial_ready = 1;
+    dbus_drive->roll = roll;
+    dbus_drive->frame_ms = now;
 
     dbus_drive->sw1  = ((dbus_buf[5] >> 4) & 0x000C) >> 2;
     dbus_drive->sw2  = ((dbus_buf[5] >> 4) & 0x0003) >> 0;
 
     dbus_drive->is_update = 1;
     DJI_Bus_Process(&user_device_remote[dbus_drive->remote_num]);
+}
+
+// The NDJ6 dial alone owns CAN2 spin. Never latch a previous switch position
+// or treat an absent dial (raw 0, decoded -1024) as a full-speed request.
+int16_t DBUS_SpinCommand(const DBUS_DRIVES *remote) {
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    const int16_t roll = remote->roll;
+    const uint8_t ready = remote->dial_ready;
+    const uint32_t age = HAL_GetTick() - remote->frame_ms;
+    __set_PRIMASK(mask);
+    if (!ready || age >= DIAL_TIMEOUT_MS || (roll >= -DIAL_CENTER && roll <= DIAL_CENTER))
+        return 0;
+    if (roll > 660) return 660;
+    if (roll < -660) return -660;
+    return roll;
 }
 
 /**

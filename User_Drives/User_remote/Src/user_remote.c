@@ -60,8 +60,7 @@ void Mech_Operating_Config(void) {
     }else {
         user_time_counyer = 0 ;
     }
-    // if (user_remote == NULL)
-    //     return;
+    if (user_remote == NULL) return;
     data_fusion();
     //配置执行函数
     user_remote->remote_config();

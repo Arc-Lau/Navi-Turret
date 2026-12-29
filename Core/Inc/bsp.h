@@ -27,9 +27,7 @@ extern CCMRAM uint8_t JScope_RTT_UpBuffer[BUFFER_SIZE_UP];
 /* 接口定义 ------------------------------------------------------------------*/
 
 /*底盘CAN地址注册--------------------------------------------------------------*/
-#define Chassis_data_ID_1          (0x200)
-#define Chassis_data_ID_2          (0x201)
-#define Chassis_data_ID_3          (0x202)
+#include "../../../NaviCan.h"
 
 // 调试串口
 #include "../../User_Drives/user_uart.h"
@@ -45,7 +43,7 @@ extern LED_DRIVES user_green_led;
 extern CAN_DRIVES user_can_1;
 extern CAN_DRIVES user_can_2;
 
-float can_RX_callback( CAN_DRIVES* user_can);
+void Turret_CanRx(void *context);
 
 // spi 总线
 #include "../../User_Drives/user_spi.h"

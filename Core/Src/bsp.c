@@ -32,17 +32,15 @@ CAN_DRIVES user_can_2 = {0};
 // spi 总线
 SPI_DRIVES user_spi_1 = {0};
 
-//can接收函数注册
-float can_RX_callback( CAN_DRIVES* user_can) {
-    const CAN_DRIVES *can = (CAN_DRIVES*)user_can;
-    uint8_t receive_data[8];
-    if (user_can->rx_msg.StdId == Chassis_data_ID_3) {
-        for (uint8_t i = 0; i < 8; i++) {
-            receive_data[i] = can->rx_msg.Data[i];
-        }
-        user_HWT906_chassis.user_angle.angle_z = *(float*)&receive_data;
-    }
-    return user_HWT906_chassis.user_angle.angle_z;
+// Capture heading before the following state frame overwrites the RX buffer.
+void Turret_CanRx(void *context) {
+    const CanRxMsg_t *rx = &((CAN_DRIVES *)context)->rx_msg;
+    if (rx->IDE != CAN_ID_STD || rx->RTR != CAN_RTR_DATA ||
+        rx->DLC != 8 || rx->StdId != CAN_GYROSCOPE_ID) return;
+    NaviHeading heading;
+    memcpy(&heading, rx->Data, sizeof heading);
+    if (heading.heading_deg >= -180.0f && heading.heading_deg <= 180.0f)
+        user_HWT906_chassis.user_angle.angle_z = heading.heading_deg;
 }
 
 // 蜂鸣器

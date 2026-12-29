@@ -150,6 +150,7 @@ int main(void)
 
   CAN_Init(&user_can_1, &hcan1);
   CAN_Init(&user_can_2, &hcan2);
+  CAN_RegisterCallback(&user_can_2, Turret_CanRx);
 
   // spi 初始化
   SPI_Init(&user_spi_1, &hspi1);
@@ -163,10 +164,6 @@ int main(void)
   //PC串口初始化
   PC_Init(&user_PC , &PC_uart);
 
-  //遥控器初始化
-  user_remote_init(&virtual_user_remote,ZhouZishun_Config);
-
-
   PID_Init(&TP_M2006_Controller , 10.0f, 0.0f, 400.0f ,10000 ,0);
   DJI_Motor_Init(&TP_M2006, &user_can_1, 4 , DJI_Motor_Get_Angle(&TP_M2006) , M2006 , Rotor_angle , (CONTROLLER_INTERFACE*)&TP_M2006_Controller);
   PID_Init(&RW_M3508_Controller , 20.0f, 0.0f, 25.0f ,14000 ,0);
@@ -177,6 +174,7 @@ int main(void)
   DJI_Motor_Init(&PICH_GM6020, &user_can_1, 2 , 1980 , GM6020 , Rotor_angle , (CONTROLLER_INTERFACE*)&GM_6020_Controller);
 
 
+  user_remote_init(&virtual_user_remote, ZhouZishun_Config);
   /* USER CODE END 2 */
 
   /* Infinite loop */
