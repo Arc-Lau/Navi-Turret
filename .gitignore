@@ -1,3 +1,44 @@
+# STM32CubeIDE, CMake and CLion build directories
+/Debug/
+/Release/
+/build/
+/cmake-build-*/
+/out/
+
+# In-source CMake and Ninja builds
+/.cmake/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+/CMakeUserPresets.json
+/CTestTestfile.cmake
+/Testing/
+/build.ninja
+/.ninja_deps
+/.ninja_log
+
+# ARM compiler and linker outputs
+*.o
+*.obj
+*.d
+*.su
+*.cyclo
+*.elf
+*.axf
+*.map
+*.list
+/*.hex
+/*.bin
+
+# Local editor settings and logs
 /.kiro/
 /.vscode/
-/Debug/
+/.idea/stat.log
+/.idea/workspace.xml
+/.idea/shelf/
+/.metadata/
+*.swp
+*~
+.DS_Store
+Thumbs.db
