@@ -1,9 +1,6 @@
 /* 包含头文件 ----------------------------------------------------------------*/
 #include "../../User_Drives/Controller_config/ZhouZishun.h"
 #include "bsp.h"
-#if NAVI_KUST_RECEIVER
-#include "kust_receiver.h"
-#endif
 
 /* 函数体 --------------------------------------------------------------------*/
 
@@ -15,19 +12,8 @@ void ZhouZishun_Config(void) {
 
   //PICH轴控制
   static float pitch_angle = 0;
-#if NAVI_KUST_RECEIVER
-  if (virtual_user_remote.pitch > NDJ6_CENTER || virtual_user_remote.pitch < -NDJ6_CENTER)
-#endif
-    pitch_angle += 0.0005*(float)virtual_user_remote.pitch;
+  pitch_angle += 0.0005*(float)virtual_user_remote.pitch;
   pitch_angle = max_value(75.0f , pitch_angle);
-#if NAVI_KUST_RECEIVER
-  Kust_Control(pitch_angle);
-#elif NAVI_KUST_BEACON
-  DJI_Motor_Set_State(&PICH_GM6020, pitch_angle);
-  TP_M2006.target = LW_M3508.target = RW_M3508.target = 0;
-  TP_M2006.control_mode = LW_M3508.control_mode = RW_M3508.control_mode = OpenLoop_current;
-  virtual_user_remote.yaw = 0;
-#else
   DJI_Motor_Set_State(&PICH_GM6020,  pitch_angle);
   shoot_heat_reset(80,100,10);
 
@@ -126,7 +112,6 @@ void ZhouZishun_Config(void) {
     }
   }
 
-#endif
   DJI_Motor_Execute(&user_can_1);
 
   if (user_time_counyer % 2) {
@@ -138,7 +123,6 @@ void ZhouZishun_Config(void) {
     virtual_user_remote.yaw = 0;
   }
 
-#if !NAVI_KUST_RECEIVER && !NAVI_KUST_BEACON
   if (user_delay(49999)) {
     char angle_z[8] = {0};
     char angle_data_head[2] = { 0xEB , 0x90 };
@@ -154,5 +138,4 @@ void ZhouZishun_Config(void) {
     angle_z[7] = angle_data_tail[1];
     UART_Send(user_PC.user_uart, angle_z , 8);
   }
-#endif
 }
