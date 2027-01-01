@@ -21,6 +21,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#if NAVI_KUST_RECEIVER
+#include "kust_receiver.h"
+#endif
 #include  "bsp.h"
 #include <stdio.h>
 
@@ -162,7 +165,9 @@ int main(void)
 
 
   //PC串口初始化
+#if !NAVI_KUST_RECEIVER
   PC_Init(&user_PC , &PC_uart);
+#endif
 
   PID_Init(&TP_M2006_Controller , 10.0f, 0.0f, 400.0f ,10000 ,0);
   DJI_Motor_Init(&TP_M2006, &user_can_1, 4 , DJI_Motor_Get_Angle(&TP_M2006) , M2006 , Rotor_angle , (CONTROLLER_INTERFACE*)&TP_M2006_Controller);
@@ -174,6 +179,9 @@ int main(void)
   DJI_Motor_Init(&PICH_GM6020, &user_can_1, 2 , 1980 , GM6020 , Rotor_angle , (CONTROLLER_INTERFACE*)&GM_6020_Controller);
 
 
+#if NAVI_KUST_RECEIVER
+  Kust_Init();
+#endif
   user_remote_init(&virtual_user_remote, ZhouZishun_Config);
   /* USER CODE END 2 */
 
@@ -186,6 +194,9 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     LOOP_EVENT_Handle();
+#if NAVI_KUST_RECEIVER
+    Kust_Loop();
+#endif
   }
   /* USER CODE END 3 */
 }

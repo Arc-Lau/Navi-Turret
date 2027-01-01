@@ -33,20 +33,25 @@ void user_remote_init(USER_REMOTE* my_remote ,const controller_config tatol_cont
 }
 
 static void data_fusion(void) {
-
+    NDJ6_Command command;
+    const uint8_t ndj6_online = DBUS_Poll(&command);
+    user_remote->spin = command.spin;
+    user_remote->ndj6_feed = command.feed;
     user_remote->chassis_x     = REMOTE_SUM(chassis_x,     660.0f);
     user_remote->chassis_y     = REMOTE_SUM(chassis_y,     660.0f);
     user_remote->yaw           = REMOTE_SUM(yaw,           660.0f);
     user_remote->pitch         = REMOTE_SUM(pitch,         660.0f);
     user_remote->wheel         = REMOTE_SUM(wheel,         660.0f);
-    user_remote->shoot_by_user = REMOTE_SUM(shoot_by_user, 1.0f);
-    user_remote->shoot_by_ai   = REMOTE_SUM(shoot_by_ai,   1.0f);
+    // NDJ6 在线时由同一对拨杆独占模式选择，避免与 VT03 的按键叠加。
+    user_remote->shoot_by_user = ndj6_online ? command.feed > 0 : REMOTE_SUM(shoot_by_user, 1.0f);
+    user_remote->shoot_by_ai   = ndj6_online ? command.mode == NDJ6_AUTO : REMOTE_SUM(shoot_by_ai, 1.0f);
     user_remote->key_middle    = REMOTE_SUM(key_middle,    1.0f);
-    user_remote->control_mode  = REMOTE_SUM(control_mode,  2.0f);
+    user_remote->control_mode  = ndj6_online ? command.mode : REMOTE_SUM(control_mode, 2.0f);
 
     for (uint8_t key_num = 0; key_num < 14; key_num++) {
         user_remote->custom_key[key_num] = REMOTE_SUM(custom_key[key_num], 1.0f);
     }
+    if (ndj6_online) user_remote->custom_key[2] = 0; // 关闭 VT03 的拨弹动作
 }
 
 /**

@@ -23,9 +23,11 @@ typedef struct {
     int16_t yaw;                      /* 偏航角速度 */
     int16_t pitch;                    /* 俯仰角速度 */
     int16_t wheel;                    /* 滚轮数据 */
+    int16_t spin;                     /* NDJ6 映射后的 CAN2 旋转指令 */
+    int16_t ndj6_feed;                /* 双中挡专用，独立于 VT03 滚轮 */
     int16_t shoot_by_user;            /* 用户手动射击 */
     int16_t shoot_by_ai;              /* AI自动射击 */
-    uint8_t control_mode;//0-手动射击 1-保险关闭（可调整摩擦轮启停） 2-自动模式
+    uint8_t control_mode;             /* 0-关闭 1-手动 2-自动 */
     uint8_t key_middle;//仅针对能读取鼠标的相关外设需要实现（一般用于启停摩擦轮，可通过其他方式实现）
     uint8_t custom_key[14] ;//此为自定义按键，不同外设对应按键不同
 }USER_REMOTE;

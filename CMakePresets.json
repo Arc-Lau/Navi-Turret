@@ -1,0 +1,21 @@
+{
+  "version": 6,
+  "configurePresets": [{
+    "name": "kust-receiver",
+    "generator": "Ninja",
+    "binaryDir": "${sourceDir}/out/kust-receiver",
+    "cacheVariables": {
+      "CMAKE_BUILD_TYPE": "Debug",
+      "CMAKE_PROJECT_Navi-Turret_INCLUDE": "${sourceDir}/kust.cmake"
+    }
+  }, {
+    "name": "kust-beacon",
+    "generator": "Ninja",
+    "binaryDir": "${sourceDir}/out/kust-beacon",
+    "cacheVariables": {
+      "CMAKE_BUILD_TYPE": "Debug",
+      "CMAKE_C_FLAGS": "-DNAVI_KUST_BEACON=1"
+    }
+  }],
+  "buildPresets": [{"name":"kust-beacon","configurePreset":"kust-beacon"}, {"name":"kust-receiver","configurePreset":"kust-receiver"}]
+}

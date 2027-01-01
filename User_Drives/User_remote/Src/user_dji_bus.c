@@ -4,62 +4,38 @@
 #include "../user_dji_bus.h"
 #include <string.h>
 
-#define DIAL_CENTER 20
-#define DIAL_TIMEOUT_MS 50U
-
 /* 私有变量 ------------------------------------------------------------------*/
 static DBUS_DRIVES *dbus_drive = NULL;
 static uint8_t dbus_buf[DBUS_MAX_LEN];
+static NDJ6_Ramp spin_ramp;
 
-/* 私有函数 ------------------------------------------------------------------*/
-
-/**
- * @brief DJI 遥控器数据映射函数
- * @param user_remote 虚拟遥控器数据结构体指针
- */
-static void DJI_Bus_Process(USER_REMOTE* user_remote) {
-    user_remote->chassis_x = dbus_drive->ch2 ;
-    user_remote->chassis_y = dbus_drive->ch3 ;
-    user_remote->yaw       = dbus_drive->ch0 ;
-    user_remote->pitch     = dbus_drive->ch1;
-    user_remote->wheel     = dbus_drive->roll;
-
-    if (dbus_drive->sw1 == 1 ) {
-
-        if (dbus_drive->sw2 == 1) {
-            user_remote->shoot_by_user = 1;
-            user_remote->control_mode = 1;
-        }else {
-            user_remote->shoot_by_user = 0;
-        }
-        if (dbus_drive->sw2 == 2) {
-            user_remote->shoot_by_ai = 1;
-            user_remote->control_mode = 2;
-        }else {
-            user_remote->shoot_by_ai = 0;
-        }
-        if (dbus_drive->sw2 == 3) {
-            user_remote->control_mode = 0;
-        }
-    }else {
-        user_remote->control_mode = 0;
+// 每个控制周期只取一次快照，避免换挡时发射与旋转读到不同的遥控帧。
+uint8_t DBUS_Poll(NDJ6_Command *command) {
+    *command = (NDJ6_Command){0};
+    if (!dbus_drive) return 0;
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    const uint32_t now = HAL_GetTick();
+    if (now - dbus_drive->input.frame_ms >= NDJ6_TIMEOUT_MS) {
+        dbus_drive->is_update = 0;
+        dbus_drive->input.ready = 0;
     }
-    if (dbus_drive->sw1 == 3 ) {
+    const DBUS_DRIVES frame = *dbus_drive;
+    __set_PRIMASK(mask);
 
-        if (dbus_drive->sw2 == 1) {
-            user_remote->custom_key[0] = 1;
-        }else {
-            user_remote->custom_key[0] = 0;
-        }
-        if (dbus_drive->sw2 == 2) {
-            user_remote->custom_key[1] = 1;
-        }else {
-            user_remote->custom_key[1] = 0;
-        }
+    USER_REMOTE *device = &user_device_remote[frame.remote_num];
+    if (!frame.is_update) {
+        spin_ramp = (NDJ6_Ramp){0};
+        *device = (USER_REMOTE){0};
+        return 0;
     }
-    // if (dbus_drive->sw1 == 2 ) {
-    //
-    // }
+    device->chassis_x = frame.ch2;
+    device->chassis_y = frame.ch3;
+    device->yaw = frame.ch0;
+    device->pitch = frame.ch1;
+    device->wheel = frame.input.roll;
+    *command = NDJ6_Control(&spin_ramp, &frame.input, now);
+    return 1;
 }
 
 /**
@@ -72,35 +48,8 @@ static void rc_callback_handler(void) {
     dbus_drive->ch3  = (int16_t)(((dbus_buf[4]  >> 1 | dbus_buf[5]  << 7) & 0x07FF) - 1024);
 
     const int16_t roll = (int16_t)(((dbus_buf[16] | dbus_buf[17] << 8) & 0x07FF) - 1024);
-    const uint32_t now = HAL_GetTick();
-    if (now - dbus_drive->frame_ms >= DIAL_TIMEOUT_MS || roll < -700 || roll > 700)
-        dbus_drive->dial_ready = 0;
-    if (roll >= -DIAL_CENTER && roll <= DIAL_CENTER)
-        dbus_drive->dial_ready = 1;
-    dbus_drive->roll = roll;
-    dbus_drive->frame_ms = now;
-
-    dbus_drive->sw1  = ((dbus_buf[5] >> 4) & 0x000C) >> 2;
-    dbus_drive->sw2  = ((dbus_buf[5] >> 4) & 0x0003) >> 0;
-
+    NDJ6_Update(&dbus_drive->input, HAL_GetTick(), dbus_buf[5], roll);
     dbus_drive->is_update = 1;
-    DJI_Bus_Process(&user_device_remote[dbus_drive->remote_num]);
-}
-
-// The NDJ6 dial alone owns CAN2 spin. Never latch a previous switch position
-// or treat an absent dial (raw 0, decoded -1024) as a full-speed request.
-int16_t DBUS_SpinCommand(const DBUS_DRIVES *remote) {
-    const uint32_t mask = __get_PRIMASK();
-    __disable_irq();
-    const int16_t roll = remote->roll;
-    const uint8_t ready = remote->dial_ready;
-    const uint32_t age = HAL_GetTick() - remote->frame_ms;
-    __set_PRIMASK(mask);
-    if (!ready || age >= DIAL_TIMEOUT_MS || (roll >= -DIAL_CENTER && roll <= DIAL_CENTER))
-        return 0;
-    if (roll > 660) return 660;
-    if (roll < -660) return -660;
-    return roll;
 }
 
 /**
@@ -137,6 +86,7 @@ static void dbus_rx_idle_callback(const UART_HandleTypeDef* huart) {
 */
 void DBUS_Init(DBUS_DRIVES* user_dbus, UART_HandleTypeDef* huart) {
     memset(user_dbus, 0, sizeof(DBUS_DRIVES));
+    spin_ramp = (NDJ6_Ramp){0};
     
     user_dbus->is_update = 0;
     user_dbus->huart = huart;
