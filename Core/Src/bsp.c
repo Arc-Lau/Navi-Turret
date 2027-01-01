@@ -1,5 +1,6 @@
 /* 包含头文件 ----------------------------------------------------------------*/
 #include "bsp.h"
+#include "aimu.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -39,6 +40,9 @@ void Turret_CanRx(void *context) {
         rx->DLC != 8 || rx->StdId != CAN_GYROSCOPE_ID) return;
     NaviHeading heading;
     memcpy(&heading, rx->Data, sizeof heading);
+#if !NAVI_KUST_RECEIVER && !NAVI_KUST_BEACON
+    Aimu_Epoch(heading.sample_ms);
+#endif
     if (heading.heading_deg >= -180.0f && heading.heading_deg <= 180.0f)
         user_HWT906_chassis.user_angle.angle_z = heading.heading_deg;
 }

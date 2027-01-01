@@ -25,6 +25,7 @@
 #include "kust_receiver.h"
 #endif
 #include  "bsp.h"
+#include "aimu.h"
 #include <stdio.h>
 
 /* USER CODE END Includes */
@@ -137,6 +138,9 @@ int main(void)
   MX_TIM14_Init();
   /* USER CODE BEGIN 2 */
   MX_SPI1_Init();
+#if !NAVI_KUST_RECEIVER && !NAVI_KUST_BEACON
+  Aimu_Init();
+#endif
   JScope_Init(&htim2);
 
   LED_Init(&user_green_led, LED_GREEN_GPIO_Port, LED_GREEN_Pin, 1);
@@ -194,6 +198,9 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     LOOP_EVENT_Handle();
+#if !NAVI_KUST_RECEIVER && !NAVI_KUST_BEACON
+    Aimu_Poll();
+#endif
 #if NAVI_KUST_RECEIVER
     Kust_Loop();
 #endif
